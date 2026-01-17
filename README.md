@@ -1,36 +1,44 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# UniFlow
 
-## Getting Started
+UniFlow e una web-app per studenti con onboarding guidato, calendario studio e community. MVP basato su Next.js App Router, TypeScript e Tailwind CSS, con dati mock (nessun database).
 
-First, run the development server:
+## Funzionalita
+
+- Onboarding con scelta universita e corso
+- Calendario studio (core) con blocchi di focus
+- Community: chat globale + chat per universita/corso
+- Profilo personale e impostazioni rapide
+
+## Stack
+
+- Next.js App Router
+- TypeScript
+- Tailwind CSS v4
+
+## Setup
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Apri http://localhost:3000
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts utili
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `npm run dev` avvia il server di sviluppo
+- `npm run build` build di produzione
+- `npm run start` avvia la build
+- `npm run lint` esegue ESLint
+- `npm run lint:fix` applica fix automatici
+- `npm run typecheck` controllo TypeScript
 
-## Learn More
+## Struttura
 
-To learn more about Next.js, take a look at the following resources:
+- `app/` pagine e layout (App Router)
+- `components/` componenti riusabili
+- `lib/` dati mock e utilita
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Note
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+I dati sono mock e vivono in `lib/mock-data.ts`.
