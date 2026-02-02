@@ -1,3 +1,5 @@
+import UniversityCourseContext from "../../components/forms/UniversityCourseContext";
+import UniversityCoursePicker from "../../components/forms/UniversityCoursePicker";
 import Card from "../../components/ui/Card";
 import SectionHeader from "../../components/ui/SectionHeader";
 import Tag from "../../components/ui/Tag";
@@ -11,6 +13,22 @@ export default function CalendarPage() {
         title="Il tuo ritmo di studio, sempre visibile"
         description="Blocchi di focus, revisioni e appuntamenti community in un planner leggero."
       />
+
+      <Card className="space-y-4">
+        <div>
+          <p className="text-xs uppercase tracking-[0.3em] text-muted">
+            Preferenze calendario
+          </p>
+          <h3 className="mt-2 text-2xl font-semibold text-ink">
+            Universita e corso sincronizzati
+          </h3>
+          <p className="mt-2 text-sm text-muted">
+            Cerca il tuo percorso per suggerire slot studio piu mirati.
+          </p>
+        </div>
+        <UniversityCoursePicker />
+        <UniversityCourseContext emptyLabel="Seleziona universita e corso per personalizzare i suggerimenti." />
+      </Card>
 
       <div className="grid gap-6 md:grid-cols-[1.2fr_0.8fr]">
         <Card className="space-y-6">

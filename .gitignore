@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local data
+/data/raw/*
+/data/db/*
+!/data/raw/.gitkeep
+!/data/db/.gitkeep

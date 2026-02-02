@@ -3,9 +3,9 @@ import Card from "../../components/ui/Card";
 import SectionHeader from "../../components/ui/SectionHeader";
 
 const steps = [
-  { title: "Universita", description: "Scegli il campus principale." },
-  { title: "Corso", description: "Indica il tuo percorso." },
+  { title: "Universita e corso", description: "Seleziona il tuo percorso." },
   { title: "Setup calendario", description: "Imposta focus e revisioni." },
+  { title: "Community", description: "Attiva chat e gruppi dedicati." },
 ];
 
 export default function OnboardingPage() {
@@ -39,7 +39,7 @@ export default function OnboardingPage() {
           </p>
         </div>
         <div className="flex flex-wrap gap-3">
-          <Button href="/onboarding/university" label="Scegli universita" />
+          <Button href="/onboarding/university" label="Scegli universita e corso" />
           <Button
             href="/calendar"
             label="Salta per ora"

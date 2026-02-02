@@ -1,4 +1,6 @@
 import Link from "next/link";
+import UniversityCourseContext from "../../components/forms/UniversityCourseContext";
+import UniversityCoursePicker from "../../components/forms/UniversityCoursePicker";
 import Card from "../../components/ui/Card";
 import SectionHeader from "../../components/ui/SectionHeader";
 import Tag from "../../components/ui/Tag";
@@ -12,6 +14,22 @@ export default function CommunityPage() {
         title="Chat sempre attiva, filtrata per contesto"
         description="Passa dal canale globale a quello del tuo campus o corso con un click."
       />
+
+      <Card className="space-y-4">
+        <div>
+          <p className="text-xs uppercase tracking-[0.3em] text-muted">
+            Filtri community
+          </p>
+          <h3 className="mt-2 text-2xl font-semibold text-ink">
+            Universita e corso in primo piano
+          </h3>
+          <p className="mt-2 text-sm text-muted">
+            Imposta l&apos;ateneo per rendere piu rilevanti chat e suggerimenti.
+          </p>
+        </div>
+        <UniversityCoursePicker />
+        <UniversityCourseContext emptyLabel="Seleziona universita e corso per filtrare i canali." />
+      </Card>
 
       <div className="grid gap-6 md:grid-cols-[1.1fr_0.9fr]">
         <Card className="space-y-4">

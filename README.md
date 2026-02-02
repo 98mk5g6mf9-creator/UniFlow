@@ -32,6 +32,7 @@ Apri http://localhost:3000
 - `npm run lint` esegue ESLint
 - `npm run lint:fix` applica fix automatici
 - `npm run typecheck` controllo TypeScript
+- `npm run data:seed` importa atenei e corsi dai file locali in `data/raw`
 
 ## Struttura
 
@@ -41,4 +42,6 @@ Apri http://localhost:3000
 
 ## Note
 
-I dati sono mock e vivono in `lib/mock-data.ts`.
+I dati mock vivono in `lib/mock-data.ts`. Per popolare universita/corsi usa
+`data/raw/atenei.xlsx` e uno o piu file `data/raw/corsi*.csv`, poi esegui
+`npm run data:seed`.

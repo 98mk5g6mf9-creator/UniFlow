@@ -196,14 +196,7 @@ export const courseChats: Record<string, ChatMessage[]> = {
   ],
 };
 
-export const profile = {
-  name: "Marta Rossi",
-  course: "Design del Prodotto",
-  university: "Politecnico di Milano",
-  focus: "Product UX",
-  streak: "12 giorni",
-  communityScore: "88",
-};
+export { defaultProfile as profile } from "./profile-default";
 
 export const settings = [
   { id: "s1", title: "Notifiche smart", description: "Silenzia durante focus time." },
