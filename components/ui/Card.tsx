@@ -1,20 +1,14 @@
-import { cn } from "../../lib/utils";
-import type { ReactNode } from "react";
+import * as React from "react";
 
-interface CardProps {
-  children: ReactNode;
-  className?: string;
+export function Card(props: any) {
+  return <div {...props} className={"border rounded-2xl p-4 " + (props.className || "")} />;
 }
-
-export default function Card({ children, className }: CardProps) {
-  return (
-    <div
-      className={cn(
-        "rounded-3xl border border-ink/10 bg-surface/90 p-6 shadow-soft",
-        className
-      )}
-    >
-      {children}
-    </div>
-  );
+export function CardHeader(props: any) {
+  return <div {...props} className={"mb-2 " + (props.className || "")} />;
+}
+export function CardTitle(props: any) {
+  return <h2 {...props} className={"font-semibold text-lg " + (props.className || "")} />;
+}
+export function CardContent(props: any) {
+  return <div {...props} className={props.className || ""} />;
 }

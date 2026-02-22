@@ -203,3 +203,27 @@ export const settings = [
   { id: "s2", title: "Modalita esame", description: "Blocca le distrazioni per 90 minuti." },
   { id: "s3", title: "Backup note", description: "Sync automatico ogni sera." },
 ];
+
+
+export const globalNotes = [
+  {
+    id: "note-1",
+    title: "Analisi 1 — Integrali: tecniche + esempi",
+    course: "Analisi 1",
+    topic: "Integrali",
+    tags: ["teoria", "esercizi"],
+    content: "• Sostituzione\n• Parti\n• Fratti semplici\n\nEsempi: ∫x e^x dx, ∫(2x)/(x^2+1) dx ...",
+    author: "Community UniFlow",
+    createdAt: Date.now() - 1000 * 60 * 60 * 24 * 3,
+  },
+  {
+    id: "note-2",
+    title: "Economia Aziendale — Bilancio in 10 punti",
+    course: "Economia Aziendale",
+    topic: "Bilancio",
+    tags: ["riassunto"],
+    content: "1) Stato patrimoniale\n2) Conto economico\n3) Principio di competenza ...",
+    author: "Community UniFlow",
+    createdAt: Date.now() - 1000 * 60 * 60 * 24 * 7,
+  },
+];
