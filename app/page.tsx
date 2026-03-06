@@ -106,7 +106,6 @@ export default function Home() {
           />
           <div className="flex flex-wrap gap-3">
             <Button href="/profile" label="Apri profilo" variant="ghost" />
-            <Button href="/settings" label="Impostazioni" variant="ghost" />
           </div>
         </Card>
       </section>

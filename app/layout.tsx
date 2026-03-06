@@ -16,7 +16,7 @@ const dmSerif = DM_Serif_Display({
 
 export const metadata: Metadata = {
   title: "UniFlow",
-  description:
+  description: "UniFlow study planner",
 };
 
 export default function RootLayout({

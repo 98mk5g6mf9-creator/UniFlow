@@ -5,7 +5,6 @@ const navLinks = [
   { href: "/calendar", label: "Calendario" },
   { href: "/community", label: "Community" },
   { href: "/profile", label: "Profilo" },
-  { href: "/settings", label: "Impostazioni" },
 ];
 
 export default function Navigation() {

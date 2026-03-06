@@ -47,7 +47,6 @@ export default function ProfilePage() {
           </div>
           <div className="flex flex-wrap gap-3">
             <Button href="/calendar" label="Apri calendario" variant="ghost" />
-            <Button href="/settings" label="Gestisci preferenze" variant="secondary" />
           </div>
         </Card>
 
