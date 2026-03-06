@@ -17,7 +17,6 @@ const dmSerif = DM_Serif_Display({
 export const metadata: Metadata = {
   title: "UniFlow",
   description:
-    "UniFlow - piattaforma per studenti con onboarding, calendario studio e community.",
 };
 
 export default function RootLayout({

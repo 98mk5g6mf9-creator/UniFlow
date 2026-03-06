@@ -18,7 +18,6 @@ export default function Home() {
             universita e corsi. Tutto in un flusso semplice.
           </p>
           <div className="flex flex-wrap gap-3">
-            <Button href="/onboarding" label="Inizia onboarding" />
             <Button href="/calendar" label="Apri calendario" variant="ghost" />
           </div>
           <div className="flex flex-wrap gap-3 text-sm text-muted">
