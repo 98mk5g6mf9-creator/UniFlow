@@ -81,8 +81,8 @@ export default function ProfileIdentityHeader({
         <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
           <div className="flex items-start gap-4 md:gap-5">
             <div className="space-y-2">
-              <div className="relative h-16 w-16 shrink-0 md:h-20 md:w-20">
-                <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-accent text-lg font-semibold text-paper shadow-[0_18px_36px_rgba(104,138,126,0.18)] md:text-xl">
+              <div className="relative aspect-square w-16 shrink-0 md:w-20">
+                <div className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-full border border-white/70 bg-accent text-lg font-semibold text-paper shadow-[0_18px_36px_rgba(104,138,126,0.18)] md:text-xl">
                   {avatarSrc ? (
                     <Image
                       src={avatarSrc}
@@ -90,7 +90,7 @@ export default function ProfileIdentityHeader({
                       fill
                       unoptimized
                       sizes="80px"
-                      className="object-cover"
+                      className="rounded-full object-cover object-center"
                     />
                   ) : (
                     getProfileInitials(profile)
