@@ -198,7 +198,3 @@ export const courseChats: Record<string, ChatMessage[]> = {
 
 export { defaultProfile as profile } from "./profile-default";
 
-  { id: "s1", title: "Notifiche smart", description: "Silenzia durante focus time." },
-  { id: "s2", title: "Modalita esame", description: "Blocca le distrazioni per 90 minuti." },
-  { id: "s3", title: "Backup note", description: "Sync automatico ogni sera." },
-];

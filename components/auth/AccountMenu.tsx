@@ -1,24 +1,22 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useAuthSession } from "../../hooks/useAuthSession";
-
-function getInitials(name: string) {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part.charAt(0).toUpperCase())
-    .join("");
-}
+import { useProfile } from "../../hooks/useProfile";
+import { getProfileDisplayName, getProfileInitials } from "../../lib/profile-utils";
 
 export default function AccountMenu() {
   const router = useRouter();
   const { user, isLoading } = useAuthSession();
+  const profile = useProfile();
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const avatarSrc = profile.avatarUrl;
+  const avatarLabel = getProfileDisplayName(profile) || user?.name || "Profilo";
+  const avatarInitials = getProfileInitials(profile);
 
   useEffect(() => {
     if (!isOpen) {
@@ -60,9 +58,20 @@ export default function AccountMenu() {
         aria-expanded={isOpen}
         aria-label="Apri menu account"
         onClick={() => setIsOpen((current) => !current)}
-        className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#d7ddd8] bg-white/82 text-sm font-semibold text-[#2f312f] shadow-[0_10px_20px_rgba(80,86,80,0.08)] transition hover:border-[#cfd8d2] hover:bg-white"
+        className="relative inline-flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border border-[#d7ddd8] bg-white/82 text-sm font-semibold text-[#2f312f] shadow-[0_10px_20px_rgba(80,86,80,0.08)] transition hover:border-[#cfd8d2] hover:bg-white"
       >
-        {getInitials(user.name)}
+        {avatarSrc ? (
+          <Image
+            src={avatarSrc}
+            alt={`Foto profilo di ${avatarLabel}`}
+            fill
+            unoptimized
+            sizes="40px"
+            className="rounded-full object-cover object-center"
+          />
+        ) : (
+          avatarInitials
+        )}
       </button>
 
       {isOpen ? (

@@ -1,6 +1,6 @@
 # UniFlow
 
-UniFlow e una web-app per studenti con onboarding guidato, calendario studio e community. MVP basato su Next.js App Router, TypeScript e Tailwind CSS, con dati mock (nessun database).
+UniFlow e una web-app per studenti con onboarding guidato, calendario studio e community. MVP basato su Next.js App Router, TypeScript e Tailwind CSS, con UI ancora mock ma ricerca universita/corsi alimentata da SQLite locale.
 
 ## Funzionalita
 
@@ -32,7 +32,7 @@ Apri http://localhost:3000
 - `npm run lint` esegue ESLint
 - `npm run lint:fix` applica fix automatici
 - `npm run typecheck` controllo TypeScript
-- `npm run data:seed` importa atenei e corsi dai file locali in `data/raw`
+- `npm run data:seed` importa atenei e corsi dal file locale `data/raw/Corsi_universitari_italiani_latest_official_MUR_2024.xlsx`
 
 ## Struttura
 
@@ -42,6 +42,8 @@ Apri http://localhost:3000
 
 ## Note
 
-I dati mock vivono in `lib/mock-data.ts`. Per popolare universita/corsi usa
-`data/raw/atenei.xlsx` e uno o piu file `data/raw/corsi*.csv`, poi esegui
-`npm run data:seed`.
+I dati mock principali vivono in `lib/mock-data.ts`.
+
+La ricerca di universita e corsi usa `data/db/mur.sqlite` tramite le route API.
+Per popolare il database usa `data/raw/Corsi_universitari_italiani_latest_official_MUR_2024.xlsx`,
+poi esegui `npm run data:seed`.

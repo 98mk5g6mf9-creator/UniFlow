@@ -1,32 +1,51 @@
 import { NextResponse } from "next/server";
-import { z } from "zod";
 import { getMurDb, queryAll } from "../../../lib/mur-sqlite";
+import {
+  CourseSearchParamsSchema,
+  mapCourseSearchItem,
+} from "../../../lib/university-course-api";
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const params = Object.fromEntries(searchParams.entries());
-  const { universityId, query } = z
-    .object({
-      universityId: z.string().optional().default(""),
-      query: z.string().optional().default(""),
-    })
-    .parse(params);
-  const trimmed = query.trim();
-  if (!universityId || !trimmed) {
+  const { universityId, query } = CourseSearchParamsSchema.parse(params);
+  const trimmed = query;
+  if (!trimmed) {
     return NextResponse.json([]);
   }
 
   const db = await getMurDb();
+  const whereClause = universityId
+    ? `WHERE courses.university_id = ?
+       AND courses.name LIKE ? COLLATE NOCASE`
+    : `WHERE courses.name LIKE ? COLLATE NOCASE`;
+  const paramsList = universityId
+    ? [universityId, `%${trimmed}%`]
+    : [`%${trimmed}%`];
   const results = queryAll(
     db,
-    `SELECT id, name, class_code, campus_city
+    `SELECT
+       courses.id,
+       courses.university_id,
+       courses.name,
+       courses.class_code,
+       courses.class_name,
+       courses.campus_city,
+       universities.display_name AS university_name
      FROM courses
-     WHERE university_id = ?
-       AND name LIKE ? COLLATE NOCASE
-     ORDER BY name
+     LEFT JOIN universities ON universities.id = courses.university_id
+     ${whereClause}
+     ORDER BY courses.name, universities.display_name
      LIMIT 20`,
-    [universityId, `%${trimmed}%`]
+    paramsList
   );
 
-  return NextResponse.json(results);
+  return NextResponse.json(
+    results.map((row) =>
+      mapCourseSearchItem(
+        row,
+        typeof row.university_name === "string" ? row.university_name : ""
+      )
+    )
+  );
 }

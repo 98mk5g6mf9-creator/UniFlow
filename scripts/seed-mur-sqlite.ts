@@ -3,19 +3,20 @@ import fsSync from "node:fs";
 import path from "node:path";
 import initSqlJs, { type SqlJsStatic } from "sql.js";
 import xlsx from "xlsx";
-import { parse } from "csv-parse/sync";
 
 type UniversityRow = {
   id: string;
   name: string;
+  displayName: string;
+  searchText: string;
   city: string | null;
   province: string | null;
   region: string | null;
 };
 
 type CourseRow = {
+  id: string;
   universityId: string;
-  universityName: string;
   name: string;
   classCode: string | null;
   className: string | null;
@@ -29,8 +30,100 @@ type CourseRow = {
 const RAW_DIR = path.join(process.cwd(), "data", "raw");
 const DB_DIR = path.join(process.cwd(), "data", "db");
 const DB_PATH = path.join(DB_DIR, "mur.sqlite");
-const ATENEI_PATH = path.join(RAW_DIR, "atenei.xlsx");
-const COURSES_PATH = path.join(RAW_DIR, "corsidilaurea_2010-2024.csv");
+const SOURCE_XLSX_PATH = path.join(
+  RAW_DIR,
+  "Corsi_universitari_italiani_latest_official_MUR_2024.xlsx"
+);
+const OFFER_SHEET = "Offerta_2024";
+const UNIVERSITIES_SHEET = "Atenei_2024";
+
+const displayNameOverrides = new Map<string, string>([
+  ["aosta", "Universita della Valle d'Aosta"],
+  ["bari", "Universita degli Studi di Bari"],
+  ["bari politecnico", "Politecnico di Bari"],
+  ["basilicata", "Universita degli Studi della Basilicata"],
+  ["bergamo", "Universita degli Studi di Bergamo"],
+  ["bologna", "Universita di Bologna"],
+  ["bolzano", "Libera Universita di Bolzano"],
+  ["brescia", "Universita degli Studi di Brescia"],
+  ["cagliari", "Universita degli Studi di Cagliari"],
+  ["calabria", "Universita della Calabria"],
+  ["camerino", "Universita degli Studi di Camerino"],
+  ["cassino", "Universita degli Studi di Cassino e del Lazio Meridionale"],
+  ["catania", "Universita degli Studi di Catania"],
+  ["ferrara", "Universita degli Studi di Ferrara"],
+  ["firenze", "Universita degli Studi di Firenze"],
+  ["foggia", "Universita di Foggia"],
+  ["genova", "Universita degli Studi di Genova"],
+  ["insubria", "Universita degli Studi dell'Insubria"],
+  ["l'aquila", "Universita degli Studi dell'Aquila"],
+  ["macerata", "Universita degli Studi di Macerata"],
+  ["marche", "Universita Politecnica delle Marche"],
+  ["messina", "Universita degli Studi di Messina"],
+  ["milano", "Universita degli Studi di Milano"],
+  ["milano bicocca", "Universita degli Studi di Milano-Bicocca"],
+  ["milano politecnico", "Politecnico di Milano"],
+  ["modena e reggio emilia", "Universita degli Studi di Modena e Reggio Emilia"],
+  ["molise", "Universita degli Studi del Molise"],
+  ["padova", "Universita degli Studi di Padova"],
+  ["palermo", "Universita degli Studi di Palermo"],
+  ["parma", "Universita di Parma"],
+  ["pavia", "Universita degli Studi di Pavia"],
+  ["perugia", "Universita degli Studi di Perugia"],
+  ["perugia stranieri", "Universita per Stranieri di Perugia"],
+  ["piemonte orientale", "Universita del Piemonte Orientale"],
+  ["pisa", "Universita di Pisa"],
+  ["roma foro italico", "Universita degli Studi di Roma Foro Italico"],
+  ["roma la sapienza", "Sapienza Universita di Roma"],
+  ["roma luiss", "LUISS Guido Carli"],
+  ["roma lumsa", "Libera Universita Maria Santissima Assunta"],
+  ["roma tor vergata", "Universita degli Studi di Roma Tor Vergata"],
+  ["roma tre", "Universita degli Studi Roma Tre"],
+  ["salento", "Universita del Salento"],
+  ["salerno", "Universita degli Studi di Salerno"],
+  ["sannio", "Universita degli Studi del Sannio"],
+  ["sassari", "Universita degli Studi di Sassari"],
+  ["siena", "Universita degli Studi di Siena"],
+  ["siena stranieri", "Universita per Stranieri di Siena"],
+  ["teramo", "Universita degli Studi di Teramo"],
+  ["torino", "Universita degli Studi di Torino"],
+  ["torino politecnico", "Politecnico di Torino"],
+  ["trento", "Universita degli Studi di Trento"],
+  ["trieste", "Universita degli Studi di Trieste"],
+  ["tuscia", "Universita degli Studi della Tuscia"],
+  ["udine", "Universita degli Studi di Udine"],
+  ["urbino", "Universita degli Studi di Urbino Carlo Bo"],
+  ["venezia iuav", "Universita Iuav di Venezia"],
+  ["verona", "Universita degli Studi di Verona"],
+]);
+
+const aliasOverrides = new Map<string, string[]>([
+  ["bologna", ["unibo"]],
+  ["brescia", ["unibs"]],
+  ["catania", ["unict"]],
+  ["firenze", ["unifi"]],
+  ["genova", ["unige"]],
+  ["milano", ["unimi"]],
+  ["milano bicocca", ["unimib"]],
+  ["milano politecnico", ["polimi"]],
+  ["padova", ["unipd"]],
+  ["palermo", ["unipa"]],
+  ["parma", ["unipr"]],
+  ["pavia", ["unipv"]],
+  ["perugia", ["unipg"]],
+  ["pisa", ["unipi"]],
+  ["roma la sapienza", ["sapienza", "uniroma1"]],
+  ["roma tor vergata", ["tor vergata", "uniroma2"]],
+  ["roma tre", ["uniroma3"]],
+  ["salerno", ["unisa"]],
+  ["siena", ["unisi"]],
+  ["torino", ["unito"]],
+  ["torino politecnico", ["polito"]],
+  ["trento", ["unitn"]],
+  ["trieste", ["units"]],
+  ["udine", ["uniud"]],
+  ["verona", ["univr"]],
+]);
 
 function normalizeHeader(value: string) {
   return value
@@ -50,11 +143,15 @@ function normalizeName(value: string) {
     .trim();
 }
 
-function detectDelimiter(text: string) {
-  const firstLine = text.split(/\r?\n/, 1)[0] ?? "";
-  const comma = (firstLine.match(/,/g) || []).length;
-  const semicolon = (firstLine.match(/;/g) || []).length;
-  return semicolon > comma ? ";" : ",";
+function normalizeSearchText(value: string) {
+  return normalizeName(value).replace(/[^a-z0-9]+/g, " ").trim();
+}
+
+function slugify(value: string) {
+  const normalized = normalizeName(value)
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  return normalized || "item";
 }
 
 function toNumber(value: unknown) {
@@ -75,24 +172,26 @@ function pickValue(record: Record<string, string>, keys: string[]) {
   return "";
 }
 
-function parseXlsx(filePath: string) {
-  const workbook = xlsx.readFile(filePath, { cellText: false, cellDates: false });
-  const sheetName = workbook.SheetNames[0];
-  if (!sheetName) {
-    return [] as Record<string, string>[];
-  }
+function parseSheet(
+  workbook: xlsx.WorkBook,
+  sheetName: string
+): Record<string, string>[] {
   const sheet = workbook.Sheets[sheetName];
+  if (!sheet) {
+    throw new Error(`Sheet "${sheetName}" not found in ${SOURCE_XLSX_PATH}.`);
+  }
+
   const rows = xlsx.utils.sheet_to_json<string[]>(sheet, {
     header: 1,
     defval: "",
   });
   if (rows.length === 0) {
-    return [] as Record<string, string>[];
+    return [];
   }
+
   const [rawHeaders, ...dataRows] = rows;
-  const headers = rawHeaders.map((header) =>
-    normalizeHeader(String(header))
-  );
+  const headers = rawHeaders.map((header) => normalizeHeader(String(header)));
+
   return dataRows.map((row) => {
     const record: Record<string, string> = {};
     headers.forEach((header, index) => {
@@ -102,175 +201,167 @@ function parseXlsx(filePath: string) {
   });
 }
 
-function parseCsv(filePath: string) {
-  const text = fsSync.readFileSync(filePath, "utf-8");
-  return parse(text, {
-    columns: (header: string[]) => header.map((item) => normalizeHeader(item)),
-    skip_empty_lines: true,
-    delimiter: detectDelimiter(text),
-    relax_column_count: true,
-    bom: true,
-  }) as Record<string, string>[];
+function buildUniversityId(name: string) {
+  return slugify(name);
 }
 
-function loadUniversities() {
-  const rows = parseXlsx(ATENEI_PATH);
-  const universities = new Map<string, UniversityRow>();
-  const codeByName = new Map<string, string>();
-
-  for (const row of rows) {
-    const code = pickValue(row, [
-      "cod_ateneo",
-      "codice_ateneo",
-      "codice",
-      "codice_universita",
-      "codice_ente",
-    ]).toUpperCase();
-    const name = pickValue(row, [
-      "nomeesteso",
-      "nome_esteso",
-      "nomeoperativo",
-      "nome_operativo",
-      "denominazione",
-      "ateneo",
-      "nome",
-    ]);
-    const operativeName = pickValue(row, [
-      "nomeoperativo",
-      "nome_operativo",
-      "ateneo",
-      "nome",
-    ]);
-    if (!code && !name) {
-      continue;
-    }
-    const id = code || name;
-    universities.set(id, {
-      id,
-      name: name || operativeName || id,
-      city: pickValue(row, ["citta", "comune", "sede", "localita"]) || null,
-      province: pickValue(row, ["provincia", "sigla_provincia"]) || null,
-      region: pickValue(row, ["regione"]) || null,
-    });
-
-    if (name) {
-      codeByName.set(normalizeName(name), id);
-    }
-    if (operativeName) {
-      codeByName.set(normalizeName(operativeName), id);
-    }
+function buildUniversityDisplayName(name: string) {
+  const normalized = normalizeName(name);
+  const override = displayNameOverrides.get(normalized);
+  if (override) {
+    return override;
   }
 
-  return {
-    universities: Array.from(universities.values()).sort((a, b) =>
-      a.name.localeCompare(b.name, "it")
-    ),
-    codeByName,
-  };
+  if (/universita|politecnico|bocconi|cattolica|humanitas|luiss|lumsa|iulm|iuav/i.test(name)) {
+    return name;
+  }
+
+  return `Universita degli Studi di ${name}`;
 }
 
-function resolveAcademicYear(row: Record<string, string>) {
-  return (
-    toNumber(row.anno_validita) ||
-    toNumber(row.anno_accademico) ||
-    toNumber(row.aa) ||
-    toNumber(row.anno) ||
-    toNumber(row.anno_accademico_inizio) ||
-    toNumber(row.anno_inizio)
+function buildUniversitySearchText({
+  name,
+  displayName,
+  city,
+  province,
+}: {
+  name: string;
+  displayName: string;
+  city: string | null;
+  province: string | null;
+}) {
+  const normalizedName = normalizeName(name);
+  const aliases = aliasOverrides.get(normalizedName) ?? [];
+  const terms = new Set<string>([
+    name,
+    displayName,
+    city ?? "",
+    province ?? "",
+    ...aliases,
+  ]);
+
+  if (displayName.startsWith("Universita degli Studi di ")) {
+    const shortName = displayName.replace("Universita degli Studi di ", "");
+    terms.add(`Universita di ${shortName}`);
+    terms.add(`Universita degli studi di ${shortName}`);
+  }
+
+  return normalizeSearchText(Array.from(terms).join(" "));
+}
+
+function buildCourseId(course: Omit<CourseRow, "id">) {
+  return slugify(
+    [
+      course.universityId,
+      course.name,
+      course.classCode ?? "",
+      course.campusCity ?? "",
+    ].join(" ")
   );
 }
 
-function loadCourses(codeByName: Map<string, string>) {
-  const rows = parseCsv(COURSES_PATH);
-  const courses = new Map<string, { year: number; data: CourseRow }>();
-  const missingUniversities = new Map<string, string>();
+function loadUniversities(rows: Record<string, string>[]) {
+  const universities = new Map<string, UniversityRow>();
 
   for (const row of rows) {
-    const universityName = pickValue(row, [
-      "nomeoperativo",
-      "nome_operativo",
-      "nome_ateneo",
-      "ateneo",
-      "universita",
-    ]);
-    const universityId =
-      codeByName.get(normalizeName(universityName)) || universityName;
-    const name = pickValue(row, [
-      "nome_corso",
-      "nome_corsi",
-      "nome",
-      "denominazione_corso",
-      "corso",
-      "denominazione",
-    ]);
-    if (!universityId || !name || !universityName) {
+    const name = pickValue(row, ["ateneo", "nome", "universita"]);
+    if (!name) {
       continue;
     }
-    const classCode = pickValue(row, [
-      "numero",
-      "classe",
-      "codice_classe",
-      "classe_di_laurea",
-    ]);
-    const className = pickValue(row, [
-      "des",
-      "descrizione",
-      "classe_di_laurea_descrizione",
-      "descrizione_classe",
-      "classe_nome",
-    ]);
-    const campusCity = pickValue(row, [
-      "comune",
-      "sede",
-      "sede_corso",
-      "localita",
-    ]);
-    const campusProvince = pickValue(row, [
-      "provincia",
-      "provincia_sede",
-      "sigla_provincia",
-    ]);
-    const accessType = pickValue(row, ["accesso", "tipo_accesso"]);
-    const teachingMode = pickValue(row, [
-      "didattica",
-      "modalita_didattica",
-      "modalita",
-      "tipo_didattica",
-    ]);
-    const academicYear = resolveAcademicYear(row);
-    if (!codeByName.has(normalizeName(universityName))) {
-      missingUniversities.set(universityId, universityName);
+
+    const key = normalizeName(name);
+    if (universities.has(key)) {
+      continue;
     }
 
-    const dedupeKey = [
-      universityId,
-      name.toLowerCase(),
-      classCode.toLowerCase(),
-      campusCity.toLowerCase(),
-    ].join("|");
-    const payload: CourseRow = {
-      universityId,
-      universityName,
+    const city = pickValue(row, ["comune", "citta", "sede"]) || null;
+    const province = pickValue(row, ["provincia"]) || null;
+    const displayName = buildUniversityDisplayName(name);
+
+    universities.set(key, {
+      id: buildUniversityId(name),
       name,
-      classCode: classCode || null,
-      className: className || null,
-      campusCity: campusCity || null,
-      campusProvince: campusProvince || null,
-      accessType: accessType || null,
-      teachingMode: teachingMode || null,
-      academicYear,
+      displayName,
+      searchText: buildUniversitySearchText({
+        name,
+        displayName,
+        city,
+        province,
+      }),
+      city,
+      province,
+      region: null,
+    });
+  }
+
+  return universities;
+}
+
+function loadCourses(
+  rows: Record<string, string>[],
+  universities: Map<string, UniversityRow>
+) {
+  const courses = new Map<string, { year: number; data: CourseRow }>();
+
+  for (const row of rows) {
+    const universityName = pickValue(row, ["ateneo", "universita"]);
+    const courseName = pickValue(row, ["corso", "nome_corso"]);
+    if (!universityName || !courseName) {
+      continue;
+    }
+
+    const universityKey = normalizeName(universityName);
+    const knownUniversity = universities.get(universityKey);
+    if (!knownUniversity) {
+      const city = pickValue(row, ["comune", "citta", "sede"]) || null;
+      const province = pickValue(row, ["provincia"]) || null;
+      const displayName = buildUniversityDisplayName(universityName);
+      universities.set(universityKey, {
+        id: buildUniversityId(universityName),
+        name: universityName,
+        displayName,
+        searchText: buildUniversitySearchText({
+          name: universityName,
+          displayName,
+          city,
+          province,
+        }),
+        city,
+        province,
+        region: null,
+      });
+    }
+
+    const university = universities.get(universityKey);
+    if (!university) {
+      continue;
+    }
+
+    const payloadWithoutId: Omit<CourseRow, "id"> = {
+      universityId: university.id,
+      name: courseName,
+      classCode: pickValue(row, ["classe_numero", "classe"]) || null,
+      className: pickValue(row, ["classe_nome"]) || null,
+      campusCity: pickValue(row, ["comune", "citta", "sede"]) || null,
+      campusProvince: pickValue(row, ["provincia"]) || null,
+      accessType: pickValue(row, ["accesso"]) || null,
+      teachingMode: pickValue(row, ["didattica"]) || null,
+      academicYear: toNumber(
+        pickValue(row, ["anno_validita", "anno_accademico", "anno"])
+      ),
+    };
+    const payload: CourseRow = {
+      id: buildCourseId(payloadWithoutId),
+      ...payloadWithoutId,
     };
 
-    const existing = courses.get(dedupeKey);
-    if (!existing || academicYear >= existing.year) {
-      courses.set(dedupeKey, { year: academicYear, data: payload });
+    const existing = courses.get(payload.id);
+    if (!existing || payload.academicYear >= existing.year) {
+      courses.set(payload.id, { year: payload.academicYear, data: payload });
     }
   }
 
-  return {
-    courses: Array.from(courses.values()).map((entry) => entry.data),
-    missingUniversities,
-  };
+  return Array.from(courses.values()).map((entry) => entry.data);
 }
 
 function seedDatabase(
@@ -287,13 +378,15 @@ function seedDatabase(
     CREATE TABLE universities (
       id TEXT PRIMARY KEY,
       name TEXT,
+      display_name TEXT,
+      search_text TEXT,
       city TEXT,
       province TEXT,
       region TEXT
     );
 
     CREATE TABLE courses (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      id TEXT PRIMARY KEY,
       university_id TEXT,
       name TEXT,
       class_code TEXT,
@@ -306,15 +399,17 @@ function seedDatabase(
     );
 
     CREATE INDEX idx_universities_name ON universities(name);
+    CREATE INDEX idx_universities_search_text ON universities(search_text);
     CREATE INDEX idx_courses_university_name ON courses(university_id, name);
   `);
 
   const insertUniversity = db.prepare(
-    `INSERT INTO universities (id, name, city, province, region)
-     VALUES (?, ?, ?, ?, ?)`
+    `INSERT INTO universities (id, name, display_name, search_text, city, province, region)
+     VALUES (?, ?, ?, ?, ?, ?, ?)`
   );
   const insertCourse = db.prepare(
     `INSERT INTO courses (
+      id,
       university_id,
       name,
       class_code,
@@ -324,7 +419,7 @@ function seedDatabase(
       access_type,
       teaching_mode,
       academic_year
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
   );
 
   db.exec("BEGIN");
@@ -332,6 +427,8 @@ function seedDatabase(
     insertUniversity.run([
       row.id,
       row.name,
+      row.displayName,
+      row.searchText,
       row.city,
       row.province,
       row.region,
@@ -339,6 +436,7 @@ function seedDatabase(
   }
   for (const row of courses) {
     insertCourse.run([
+      row.id,
       row.universityId,
       row.name,
       row.classCode,
@@ -361,31 +459,28 @@ function seedDatabase(
 
 async function run() {
   await fs.mkdir(DB_DIR, { recursive: true });
-  await fs.access(ATENEI_PATH);
-  await fs.access(COURSES_PATH);
+  await fs.access(SOURCE_XLSX_PATH);
   await fs.rm(DB_PATH, { force: true });
 
-  const { universities, codeByName } = loadUniversities();
-  const { courses, missingUniversities } = loadCourses(codeByName);
-  if (missingUniversities.size > 0) {
-    for (const [id, name] of missingUniversities.entries()) {
-      universities.push({
-        id,
-        name,
-        city: null,
-        province: null,
-        region: null,
-      });
-    }
-  }
+  const workbook = xlsx.readFile(SOURCE_XLSX_PATH, {
+    cellText: false,
+    cellDates: false,
+  });
+  const universityMap = loadUniversities(parseSheet(workbook, UNIVERSITIES_SHEET));
+  const courses = loadCourses(parseSheet(workbook, OFFER_SHEET), universityMap);
+  const universities = Array.from(universityMap.values()).sort((a, b) =>
+    a.name.localeCompare(b.name, "it")
+  );
+
   const SQL = await initSqlJs({
-    locateFile: (file) =>
+    locateFile: (file: string) =>
       path.join(process.cwd(), "node_modules", "sql.js", "dist", file),
   });
+
   seedDatabase(universities, courses, SQL);
 
   console.log(
-    `Seeded ${universities.length} universities and ${courses.length} courses into ${DB_PATH}.`
+    `Seeded ${universities.length} universities and ${courses.length} courses from ${path.basename(SOURCE_XLSX_PATH)} into ${DB_PATH}.`
   );
 }
 

@@ -10,7 +10,7 @@ export default function AppShell({ children }: AppShellProps) {
   return (
     <div className="app-shell">
       <Navigation />
-      <main className="mx-auto w-full max-w-6xl px-6 pb-20 pt-10 md:px-10">
+      <main className="mx-auto w-full max-w-[92rem] px-4 pb-20 pt-7 md:px-6 md:pt-8">
         {children}
       </main>
       <Footer />

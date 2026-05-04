@@ -75,6 +75,13 @@ export default function ProfileIdentityHeader({
     saveProfile({ avatarUrl: pendingAvatarUrl });
   };
 
+  const handleRemoveAvatar = () => {
+    setPendingAvatarUrl("");
+    setAvatarError("");
+    setIsSavingAvatar(false);
+    saveProfile({ avatarUrl: "" });
+  };
+
   return (
     <Card className="overflow-hidden border-white/45 bg-[linear-gradient(180deg,rgba(255,255,255,0.95),rgba(245,249,246,0.9))] p-0">
       <div className="border-b border-ink/8 px-6 py-6 md:px-8 md:py-7">
@@ -112,15 +119,34 @@ export default function ProfileIdentityHeader({
               </div>
               <div className="min-h-10 space-y-1">
                 {pendingAvatarUrl ? (
-                  <Button
-                    label={isSavingAvatar ? "Salvataggio..." : "Salva foto"}
-                    variant="ghost"
-                    onClick={handleSaveAvatar}
-                    disabled={isSavingAvatar}
-                    className="min-w-24 bg-white/72 px-3 py-2 text-xs"
-                  />
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      label={isSavingAvatar ? "Salvataggio..." : "Salva foto"}
+                      variant="ghost"
+                      onClick={handleSaveAvatar}
+                      disabled={isSavingAvatar}
+                      className="min-w-24 bg-white/72 px-3 py-2 text-xs"
+                    />
+                    <Button
+                      label="Rimuovi"
+                      variant="ghost"
+                      onClick={handleRemoveAvatar}
+                      className="min-w-24 bg-white/72 px-3 py-2 text-xs text-[#9d5c52] hover:bg-white"
+                    />
+                  </div>
                 ) : (
-                  <p className="text-[11px] text-muted">PNG o JPG, max 2 MB.</p>
+                  <div className="space-y-1">
+                    <p className="text-[11px] text-muted">PNG o JPG, max 2 MB.</p>
+                    {profile.avatarUrl ? (
+                      <button
+                        type="button"
+                        onClick={handleRemoveAvatar}
+                        className="text-[11px] font-semibold text-[#9d5c52] transition hover:text-[#874b43]"
+                      >
+                        Rimuovi foto
+                      </button>
+                    ) : null}
+                  </div>
                 )}
                 {avatarError ? (
                   <p className="max-w-36 text-[11px] text-[#9d5c52]">{avatarError}</p>

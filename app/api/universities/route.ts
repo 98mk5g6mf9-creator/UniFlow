@@ -1,14 +1,15 @@
 import { NextResponse } from "next/server";
-import { z } from "zod";
 import { getMurDb, queryAll } from "../../../lib/mur-sqlite";
+import {
+  mapUniversitySearchItem,
+  SEARCH_DATA_SOURCE,
+  UniversitySearchParamsSchema,
+} from "../../../lib/university-course-api";
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const params = Object.fromEntries(searchParams.entries());
-  const { query } = z
-    .object({ query: z.string().optional().default("") })
-    .parse(params);
-  const trimmed = query.trim();
+  const trimmed = UniversitySearchParamsSchema.parse(params);
   if (!trimmed) {
     return NextResponse.json([]);
   }
@@ -16,17 +17,17 @@ export async function GET(request: Request) {
   const db = await getMurDb();
   const results = queryAll(
     db,
-    `SELECT id, name, city, province
+    `SELECT id, name, display_name, city, province
      FROM universities
-     WHERE name LIKE ? COLLATE NOCASE
-     ORDER BY name
+     WHERE search_text LIKE ?
+     ORDER BY display_name
      LIMIT 20`,
     [`%${trimmed}%`]
   );
 
   console.info(
-    `[universities] query="${trimmed}" results=${results.length}`
+    `[universities] source=${SEARCH_DATA_SOURCE} query="${trimmed}" results=${results.length}`
   );
 
-  return NextResponse.json(results);
+  return NextResponse.json(results.map(mapUniversitySearchItem));
 }
